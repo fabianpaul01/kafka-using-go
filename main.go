@@ -47,7 +47,7 @@ func main() {
 	config := sarama.NewConfig()
 	// The broker advertises localhost:9092, so no dialer override is needed.
 	config.Version = sarama.V3_6_0_0
-	// SyncProducer blocks on the success channel, so it has to be drained.
+
 	config.Producer.Return.Successes = true
 	config.Consumer.Return.Errors = true
 
@@ -96,13 +96,9 @@ func main() {
 	if err := emitter.Emit(event); err != nil {
 		panic(err)
 	}
+	
 	log.Printf("emitted event %s", event.EventName())
 
-	// messagesss, _, _ := listener.Listen(event.Name)
-	// for v := range messagesss {
-	// 	log.Println(v.EventName())
-	// }
-	// Block until Ctrl-C so the listener goroutine keeps consuming.
 	sigs := make(chan os.Signal, 1)
 	signal.Notify(sigs, os.Interrupt, syscall.SIGTERM)
 	<-sigs
