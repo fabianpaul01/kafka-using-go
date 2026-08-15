@@ -7,7 +7,7 @@ The project has two parts:
 
 1. A Go application that publishes and consumes domain events through
    `Emitter` and `Listener` abstractions.
-2. A hands-on Kafka lab using the Kafka CLI to explore partitions, message
+2. A set of hands-on Kafka experiments using the Kafka CLI to explore partitions, message
    keys, ordering, consumer groups, rebalancing, and offsets. It runs
    independently of the Go code, so you can experiment with Kafka on its own.
 
@@ -36,7 +36,7 @@ While building this project, I wanted to answer some practical Kafka questions:
 - How should a Go application interact with Kafka?
 - How can Kafka-specific code be kept out of business logic?
 
-The lab below is there to answer those questions by actually running the
+The experiments below are there to answer those questions by actually running the
 commands and looking at what Kafka does.
 
 ---
@@ -283,10 +283,10 @@ Environment variables take precedence over values loaded from `.env`.
 
 ## 3. Run the application
 
-The application's `main.go` is under `cmd/`, so run:
+From the project root:
 
 ```bash
-go run ./cmd
+go run .
 ```
 
 The application will:
@@ -329,17 +329,17 @@ Go Event
 
 ---
 
-# Kafka lab — runs entirely without the Go application
+# Kafka experiments (no Go required)
 
 > **This section is independent of the Go code.**
 > Every command below uses Kafka's own CLI tools inside the Docker container.
-> Nothing here compiles, imports, or runs any Go — you can work through the whole
-> lab without ever running `go run ./cmd`. The only prerequisite is a running
+> Nothing here compiles, imports, or runs any Go — you can work through every
+> experiment without ever running `go run .`. The only prerequisite is a running
 > broker (step 1).
 
 The application itself is intentionally small.
 
-The lab below is where I experiment with Kafka's behaviour: partitions, message
+The experiments below are where I explore Kafka's behaviour: partitions, message
 keys, ordering, consumer groups, rebalancing, and offsets.
 
 The CLI tools act as a stand-in for application code. `kafka-console-producer.sh`
@@ -349,14 +349,14 @@ the Go application, not part of it:
 
 ```text
    HOST                                  CONTAINER
-   go run ./cmd                          kafka-console-producer.sh
+   go run .                              kafka-console-producer.sh
    (Go: emitter + listener)              kafka-console-consumer.sh
         │                                       │
         └────────────► Kafka broker ◄───────────┘
                     (the only shared thing)
 ```
 
-The lab uses a separate `orders` topic so that it doesn't interfere with the
+The experiments use a separate `orders` topic so that they don't interfere with the
 application's `event.created` topic. The two never see each other's messages.
 
 All commands below assume Kafka is running.
@@ -886,7 +886,7 @@ This is one of Kafka's useful properties:
 
 # How the Go application currently differs
 
-The CLI lab demonstrates consumer groups, committed offsets and rebalancing.
+The CLI experiments demonstrate consumer groups, committed offsets and rebalancing.
 
 The current Go listener deliberately does not.
 
