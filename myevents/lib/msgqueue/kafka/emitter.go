@@ -36,14 +36,22 @@ func (e *kafkaEventEmitter) Emit(event msgqueue.Event) error {
 		return err
 	}
 
+	// The key decides the partition: equal keys always land on the same
+	// partition, and a partition is consumed by exactly one member of a group.
+	// Without it records are spread round-robin and two events for the same
+	// entity can be processed concurrently, out of order, by different consumers.
 	message := &sarama.ProducerMessage{
 		Topic : event.EventName(),
+		Key : sarama.StringEncoder(event.PartitionKey()),
 		Value : sarama.ByteEncoder(jsonBody),
 	}
 
-	_, _, err = e.producer.SendMessage(message)
+	partition, offset, err := e.producer.SendMessage(message)
 	if err != nil {
-		log.Printf("Some error occured while sending the message", err)
+		log.Printf("could not send message %s: %s", event.EventName(), err)
+		return err
 	}
-	return err
+
+	log.Printf("emitted %s key=%s to partition %d at offset %d", event.EventName(), event.PartitionKey(), partition, offset)
+	return nil
 }
